@@ -1,105 +1,62 @@
 # renok
 
-renok is a TypeScript utility that inspects version strings for peer count issues and returns a precise exit code.
+Revised stargazing in Lviv in autumn of 1681.
 
-renok - peer count for version strings, in TypeScript
+A nest box that suits a small garden bird is mostly a matter of five boards and one round hole. This little Python script turns the size of the plank you already own into a cutting list, so that nothing is sawn twice and very little ends up in the offcut bin.
 
+## Start with the plank
 
-## Documentation
-
-- [Usage guide](./USAGE.md): commands, flags and exit codes
-- [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [FAQ](./FAQ.md): common questions about peer count
-- [Changelog](./CHANGELOG.md): what changed in each release
-- [Examples](./EXAMPLES.md): sample inputs and the reports they produce
-- [Releases](https://github.com/gomyx/renok/releases) and [wiki](https://github.com/gomyx/renok/wiki)
-
-## Motivation
-
-Background. Caret ranges treat 0.x versions differently from 1.x and above. On top of that, leading zeros in numeric fields are invalid.
-
-## Getting it
+Tell it how wide and how long the board is, in millimetres, and name the bird you hope to house:
 
 ```sh
-npm install github:gomyx/renok
+python3 boards.py --width 150 --length 1400 --bird bluetit
 ```
 
-Single file, standard library only. Works on Node 20 or newer.
+It answers with the back, front, sides, floor and roof in the order you should mark them out.
 
-## Running it
+## Hole sizes
 
-```sh
-npx renok sample.semver
+The entrance decides who moves in. A few millimetres either way changes the tenant, so the figures are kept in one table:
+
+```python
+HOLES = {
+    "bluetit": 25,
+    "greattit": 28,
+    "sparrow": 32,
+    "nuthatch": 32,
+}
 ```
 
-From code:
+## Laying out the cuts
 
-```ts
-import { run } from "./index";
+Boards are placed end to end along the plank, with the width of the saw blade added between neighbours:
 
-process.exitCode = run(["--format ndjson", "sample.semver"]);
+```python
+def layout(pieces, kerf=3):
+    at = 0
+    for name, size in pieces:
+        yield name, at, at + size
+        at += size + kerf
 ```
 
-Exit codes: 0 clean, 1 findings, 2 unreadable input.
+## Things the list reminds you about
 
-## Flags
+Leave the inside of the front rough, or score it with a few shallow lines, so that young birds can climb up to leave. Drill two small holes in the floor for drainage. Use untreated timber, and fix the roof so that it can be lifted for cleaning once the season is over.
 
-| Option | Effect |
-|---|---|
-| `-` | read from stdin |
-| `--fail-fast` | stop at the first finding |
-| `--format ndjson` | one JSON object per finding |
+## Where to hang it
 
-## What it catches
+Face the opening away from the afternoon sun and the prevailing rain, at least two metres above the ground, with a clear flight line to the hole. Avoid a spot right beside a feeder, where constant visitors keep nesting pairs on edge.
 
-- Pre-release versions sort before the release with the same core version.
-- Build metadata after + is ignored for precedence.
-- A leading v is common in tags but not part of the semver grammar.
-- Numeric pre-release identifiers compare numerically, others lexically.
+## When the plank is too short
 
-## Questions
+If the pieces do not fit, the script says how many millimetres are missing and suggests moving the floor to an offcut. It exits with code 2 in that case and 0 when the whole box fits.
 
-**Will it modify my version strings?**
-No. `--write` creates a separate file and leaves the original alone.
+## Checking the lengths twice
 
-**Is the ordering deterministic?**
-Findings are ordered by position, then by rule name.
+Before the first cut, lay a tape along the plank and mark each board in pencil. Write its name on the face that will end up inside the box. A side cut mirrored by mistake is the usual reason a roof will not sit flat, and it costs a whole piece of timber to put right.
 
-**How big can inputs be?**
-Inputs are processed version by version, so size is bounded by disk, not memory.
+## Fixing it together
 
+Galvanised nails or short screws both work. Start with the sides onto the back, then add the floor, the front and finally the roof. A strip of old rubber along the hinge edge keeps rain out. Do not paint or treat the inside, and leave off any perch under the hole, since it mostly helps predators reach in.
 
-## Known gaps
-
-Malformed versions are flagged, not repaired.
-
-## Helping out
-
-Bug reports with a tiny reproducing version get fixed first.
-
-## Notes on version strings
-
-Caret ranges treat 0.x versions differently from 1.x and above. Leading zeros in numeric fields are invalid. Pre-release versions sort before the release with the same core version. Build metadata after + is ignored for precedence. A leading v is common in tags but not part of the semver grammar. Numeric pre-release identifiers compare numerically, others lexically.
-
-## Sample output
-
-```
-renok [repair] version #1: caret ranges treat 0.x versions differently from 1.x and abo
-renok [note] version #2: leading zeros in numeric fields are invalid
-renok [repair] version #3: pre-release versions sort before the release with the same c
-renok [note] version #4: build metadata after + is ignored for precedence
-renok [repair] version #5: a leading v is common in tags but not part of the semver gra
-renok [note] version #6: numeric pre-release identifiers compare numerically, others 
-```
-
-## Tests
-
-Each rule has a fixture under tests/ and an expected report; the runner diffs them exactly. A fixed bug gets a new fixture.
-
-## Choices made
-
-Ambiguity is reported, never guessed. Findings go to stdout, diagnostics to stderr. Output is ordered and reproducible.
-
-## History
-
-- v0.1.0: initial tagged release.
+Notes kept juggling in Tartu in autumn of 1514.
